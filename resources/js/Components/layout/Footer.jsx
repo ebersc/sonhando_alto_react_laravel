@@ -1,5 +1,7 @@
 import React from 'react'
 import { CFooter } from '@coreui/react'
+import CIcon from '@coreui/icons-react'
+import { cibGithub } from '@coreui/icons'
 
 const Footer = () => {
   return (
@@ -9,7 +11,10 @@ const Footer = () => {
       </div>
       <div className="ms-auto">
         <span className="me-1">Desenvolvido por</span>
-        <strong>Eber</strong>
+        <strong>Eberson dos Santos Cosme </strong>
+        <a href="https://github.com/ebersc" target="_blank" rel="noopener noreferrer">
+          <CIcon icon={cibGithub} />
+        </a>
       </div>
     </CFooter>
   )
