@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USER_ID: 1000
+        GROUP_ID: 1000
+    container_name: laravel_inertia_app
+    ports:
+      - "8080:8080"
+      - "5173:5173" # Porta do servidor de dev do Vite (Inertia/React HMR)
+    volumes:
+      - .:/var/www/html:z
+    depends_on:
+      - postgres_db
+
+  postgres_db:
+    image: postgres:16-alpine
+    container_name: laravel_postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-sonhandoalto}
+      POSTGRES_USER: ${DB_USERNAME:-eber}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-eber}
+    volumes:
+      - pgdata:/var/lib/postgresql/data:z
+
+volumes:
+  pgdata:
