@@ -54,7 +54,19 @@ RUN groupadd -g ${GROUP_ID} laraveluser \
 
 WORKDIR /var/www/html
 
+# Copia apenas as definições de pacotes primeiro
+COPY --chown=laraveluser:laraveluser composer.json composer.lock ./
+COPY --chown=laraveluser:laraveluser package.json package-lock.json ./
+
+# Instala as dependências (ficará em cache se nada mudar nesses arquivos)
+RUN composer install --no-scripts --no-autoloader
+RUN npm install
+
+# Agora copia o restante do código fonte
 COPY --chown=laraveluser:laraveluser . .
+
+# Finaliza o autoload do composer
+RUN composer dump-autoload --optimize
 
 USER laraveluser
 

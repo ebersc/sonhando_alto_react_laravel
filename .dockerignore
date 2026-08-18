@@ -1,0 +1,13 @@
+node_modules
+vendor
+public/build
+public/storage
+storage/*.key
+.git
+.github
+.idea
+.vscode
+.env
+.env.*
+*.log
+npm-debug.log

@@ -15,4 +15,15 @@ export default defineConfig({
             '@': '/resources/js',
         },
     },
+    server: {
+        host: '0.0.0.0', // Permite conexões externas ao container
+        port: 5173,
+        strictPort: true,
+        hmr: {
+            host: 'localhost', // O navegador tenta se conectar no host
+        },
+        watch: {
+            usePolling: true, // Garante que alterações em volumes montados no Podman sejam detectadas
+        },
+    },
 });

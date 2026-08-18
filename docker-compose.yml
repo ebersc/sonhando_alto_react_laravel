@@ -11,11 +11,26 @@ services:
     container_name: laravel_inertia_app
     ports:
       - "8080:8080"
-      - "5173:5173" # Porta do servidor de dev do Vite (Inertia/React HMR)
     volumes:
       - .:/var/www/html:z
     depends_on:
       - postgres_db
+
+  vite:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USER_ID: 1000
+        GROUP_ID: 1000
+    container_name: laravel_inertia_vite
+    command: npm run dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/var/www/html:z
+    depends_on:
+      - app
 
   postgres_db:
     image: postgres:16-alpine
