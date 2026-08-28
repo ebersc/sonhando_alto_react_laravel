@@ -6,13 +6,9 @@ import CIcon from '@coreui/icons-react'
 import { cilCalendar, cilPlus } from '@coreui/icons'
 import DefaultLayout from '../../Components/layout/DefaultLayout'
 
-const Eventos = ({ eventos }) => {
-  const [propostas, setPropostas] = useState(eventos || [
-    { id: 1, cliente: { nome: 'João Silva' }, status: 'aprovado', valor: 15000 },
-    { id: 2, cliente: { nome: 'Maria Souza' }, status: 'pendente', valor: 8500 },
-    { id: 3, cliente: { nome: 'Carlos Lima' }, status: 'reprovado', valor: 22000 },
-    { id: 4, cliente: { nome: 'Ana Paula' }, status: 'pendente', valor: 5400 },
-  ])
+export default function Eventos({ eventos }) {
+
+  const [propostas, setPropostas] = useState(eventos || [])
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(1)
   
@@ -28,8 +24,8 @@ const Eventos = ({ eventos }) => {
       key: 'status',
       label: 'Status',
       render: (value) => (
-        <CBadge color={value === 'aprovado' ? 'success' : value === 'pendente' ? 'warning' : 'danger'}>
-          {value}
+        <CBadge color={value == 1 ? 'success' : value === 2 ? 'warning' : 'danger'}>
+          {value == 2 ? 'Aprovado' : value == 1 ? 'Pendente' : 'Recusado'}
         </CBadge>
       ),
     },
@@ -77,6 +73,4 @@ const Eventos = ({ eventos }) => {
       </CCard>
     </DefaultLayout>
   )
-}
-
-export default Eventos
+};

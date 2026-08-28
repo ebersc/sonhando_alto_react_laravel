@@ -17,35 +17,35 @@ import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
 import DefaultLayout from '../../Components/layout/DefaultLayout'
 
-const EventosForm = ({ id, evento }) => {
+const EventosForm = ({ id, evento, clientes = [] }) => {
   const isEditMode = !!id || !!evento
   const MySwal = withReactContent(Swal)
 
   const [formData, setFormData] = useState({
-    nome: '',
-    cliente: '',
+    descricao_evento: '',
+    cliente_id: '',
     data: '',
-    hora: '',
+    horario: '',
     local: '',
     valor: '',
-    status: 'pendente',
-    descricao: '',
+    status: '1',
+    observacao: '',
+    id: ''
   })
 
   useEffect(() => {
     if (isEditMode) {
       if (evento) {
-        setFormData(evento)
-      } else {
         setFormData({
-          nome: 'Festa de Casamento - João e Maria',
-          cliente: 'João Silva',
-          data: '2026-09-12',
-          hora: '18:00',
-          local: 'Salão de Festas Solar do Bosque',
-          valor: '15000',
-          status: 'aprovado',
-          descricao: 'Casamento com buffet completo e decoração rústica.',
+          descricao_evento: evento.descricao_evento || '',
+          cliente_id: evento.cliente_id || '',
+          data: evento.data || '',
+          horario: evento.horario?.slice(0, 5) || '',
+          local: evento.local || '',
+          valor: evento.valor || '',
+          status: String(evento.status || '1'),
+          observacao: evento.observacao || '',
+          id: evento.id || null
         })
       }
     }
@@ -61,32 +61,36 @@ const EventosForm = ({ id, evento }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    try {
-      if (isEditMode) {
-        await new Promise((resolve) => setTimeout(resolve, 800))
-        MySwal.fire({
-          title: 'Sucesso!',
-          text: 'Evento atualizado com sucesso!',
-          icon: 'success',
-          confirmButtonText: 'OK',
-        })
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 800))
-        MySwal.fire({
+    if(isEditMode){
+      router.put('/eventos', formData, {
+        onSuccess: () => MySwal.fire({
           title: 'Sucesso!',
           text: 'Evento criado com sucesso!',
           icon: 'success',
           confirmButtonText: 'OK',
-        })
-      }
-      router.visit('/eventos')
-    } catch (error) {
-      MySwal.fire({
+        }),
+        onError: () => MySwal.fire({
+          title: 'Erro!',
+          text: 'Confira os campos e tente novamente.',
+          icon: 'error',
+          confirmButtonText: 'OK',
+        }),
+      });
+    }else{
+      router.post('/eventos', formData, {
+      onSuccess: () => MySwal.fire({
+        title: 'Sucesso!',
+        text: 'Evento criado com sucesso!',
+        icon: 'success',
+        confirmButtonText: 'OK',
+      }),
+      onError: () => MySwal.fire({
         title: 'Erro!',
-        text: 'Erro ao salvar evento.',
+        text: 'Confira os campos e tente novamente.',
         icon: 'error',
         confirmButtonText: 'OK',
-      })
+      }),
+    })
     }
   }
 
@@ -104,28 +108,32 @@ const EventosForm = ({ id, evento }) => {
           <CForm onSubmit={handleSubmit}>
             <CRow className="mb-3">
               <CCol md={6}>
-                <CFormLabel htmlFor="nome">Nome do Evento</CFormLabel>
+                <CFormLabel htmlFor="descricao_evento">Nome do Evento</CFormLabel>
                 <CFormInput
                   type="text"
-                  id="nome"
-                  name="nome"
-                  value={formData.nome}
+                  id="descricao_evento"
+                  name="descricao_evento"
+                  value={formData.descricao_evento}
                   onChange={handleChange}
                   placeholder="Ex: Aniversário de 15 anos"
                   required
                 />
+                <CFormInput type="hidden" name="evento_id" id="evento_id" value={formData.id} onChange={handleChange} />
               </CCol>
               <CCol md={6}>
-                <CFormLabel htmlFor="cliente">Cliente</CFormLabel>
-                <CFormInput
-                  type="text"
-                  id="cliente"
-                  name="cliente"
-                  value={formData.cliente}
+                <CFormLabel htmlFor="cliente_id">Cliente</CFormLabel>
+                <CFormSelect
+                  id="cliente_id"
+                  name="cliente_id"
+                  value={formData.cliente_id}
                   onChange={handleChange}
-                  placeholder="Nome do cliente solicitante"
                   required
-                />
+                >
+                  <option value="">Selecione um cliente</option>
+                  {clientes.map((cliente) => (
+                    <option key={cliente.id} value={cliente.id}>{cliente.nome}</option>
+                  ))}
+                </CFormSelect>
               </CCol>
             </CRow>
 
@@ -146,8 +154,8 @@ const EventosForm = ({ id, evento }) => {
                 <CFormInput
                   type="time"
                   id="hora"
-                  name="hora"
-                  value={formData.hora}
+                  name="horario"
+                  value={formData.horario}
                   onChange={handleChange}
                   required
                 />
@@ -185,9 +193,9 @@ const EventosForm = ({ id, evento }) => {
                   value={formData.status}
                   onChange={handleChange}
                 >
-                  <option value="pendente">Pendente</option>
-                  <option value="aprovado">Aprovado</option>
-                  <option value="reprovado">Reprovado</option>
+                  <option value="1">Pendente</option>
+                  <option value="2">Aprovado</option>
+                  <option value="3">Reprovado</option>
                 </CFormSelect>
               </CCol>
             </CRow>
@@ -197,9 +205,9 @@ const EventosForm = ({ id, evento }) => {
                 <CFormLabel htmlFor="descricao">Descrição / Observações</CFormLabel>
                 <CFormTextarea
                   id="descricao"
-                  name="descricao"
+                  name="observacao"
                   rows={3}
-                  value={formData.descricao}
+                  value={formData.observacao}
                   onChange={handleChange}
                   placeholder="Detalhes sobre decoração, itens especiais, observações contratuais, etc."
                 />

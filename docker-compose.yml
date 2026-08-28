@@ -24,6 +24,7 @@ services:
         USER_ID: 1000
         GROUP_ID: 1000
     container_name: laravel_inertia_vite
+    user: root
     command: npm run dev
     ports:
       - "5173:5173"
