@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Eventos;
 use App\Models\Cliente;
 use Illuminate\Http\Request;
+use Log;
 
 class EventosController extends Controller
 {
@@ -100,8 +101,19 @@ class EventosController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Eventos $eventos)
+    public function destroy($id)
     {
-        //
+        try {
+            $evento = Eventos::findOrFail($id);
+            $evento->delete();
+
+            return redirect()->route('eventos.index')
+                ->with('success', 'Evento excluído com sucesso.');
+        } catch (\Exception $ex) {
+            Log::error($ex->getMessage());
+
+            // Retorna com erro para o Inertia reconhecer a falha
+            return back()->withErrors(['error' => 'Não foi possível excluir o evento.']);
+        }
     }
 }

@@ -22,6 +22,7 @@ return new class extends Migration
             $table->integer('status');
             $table->longText('observacao');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

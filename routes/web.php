@@ -20,6 +20,7 @@ Route::get('/hello', function () {
 Route::get('/eventos', [EventosController::class, 'index'])->name('eventos.index');
 Route::post('/eventos', [EventosController::class, 'store'])->name('eventos.store');
 Route::put('/eventos', [EventosController::class, 'update'])->name('eventos.update');
+Route::delete('/eventos/{id}', [EventosController::class, 'destroy'])->name('eventos.destroy');
 Route::get('/evento/cadastro', [EventosController::class, 'create'])->name('eventos.create');
 
 Route::get('/evento/editar/{id}', [EventosController::class, 'edit'])->name('eventos.edit');

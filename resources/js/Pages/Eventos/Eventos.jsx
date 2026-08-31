@@ -5,16 +5,47 @@ import UniversalTable from '../../Components/UniversalTable'
 import CIcon from '@coreui/icons-react'
 import { cilCalendar, cilPlus } from '@coreui/icons'
 import DefaultLayout from '../../Components/layout/DefaultLayout'
+import withReactContent from 'sweetalert2-react-content'
+import Swal from 'sweetalert2'
 
 export default function Eventos({ eventos }) {
-
-  const [propostas, setPropostas] = useState(eventos || [])
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(1)
-  
-  const handleDelete = (id) => {
-    if (!window.confirm('Deseja realmente excluir este registro?')) return
-    setPropostas((prev) => prev.filter((item) => item.id !== id))
+  const MySwal = withReactContent(Swal)
+
+  const handleDelete = (row) => {
+    MySwal.fire({
+      title: 'Deseja realmente excluir esse evento?',
+      text: '',
+      icon: 'question',
+      showConfirmButton: true,
+      confirmButtonText: 'Sim',
+      showCancelButton: true,
+      cancelButtonText: 'Não',
+    }).then((response) => {
+      if (response.isConfirmed) {
+        // Garantindo acesso ao ID (row.id)
+        const id_evento = row.id || row
+
+        router.delete(`/eventos/${id_evento}`, {
+          preserveScroll: true,
+          onSuccess: () => {
+            MySwal.fire({
+              title: 'Sucesso!',
+              text: 'Evento excluído com sucesso.',
+              icon: 'success',
+            })
+          },
+          onError: () => {
+            MySwal.fire({
+              title: 'Erro!',
+              text: 'Não foi possível excluir o evento.',
+              icon: 'error',
+            })
+          },
+        })
+      }
+    })
   }
 
   const columns = [
@@ -39,16 +70,13 @@ export default function Eventos({ eventos }) {
 
   return (
     <DefaultLayout>
-      <CCard className='mb-4'>
-        <CCardHeader className='bg-primary text-white d-flex justify-content-between align-items-center'>
+      <CCard className="mb-4">
+        <CCardHeader className="bg-primary text-white d-flex justify-content-between align-items-center">
           <div>
             <CIcon icon={cilCalendar} className="me-2" />
             <strong>Eventos</strong>
           </div>
-          <CButton
-            color="dark"
-            onClick={() => router.visit('/evento/cadastro')}
-          >
+          <CButton color="dark" onClick={() => router.visit('/evento/cadastro')}>
             <CIcon icon={cilPlus} className="me-2" />
             Novo Evento
           </CButton>
@@ -56,7 +84,7 @@ export default function Eventos({ eventos }) {
         <CCardBody>
           <UniversalTable
             columns={columns}
-            data={propostas}
+            data={eventos || []}
             loading={loading}
             emptyMessage="Nenhum evento cadastrado."
             actions={{
@@ -68,9 +96,9 @@ export default function Eventos({ eventos }) {
               totalPages: 1,
               onPageChange: setPage,
             }}
-          />  
+          />
         </CCardBody>
       </CCard>
     </DefaultLayout>
   )
-};
+}
